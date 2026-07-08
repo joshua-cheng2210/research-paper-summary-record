@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Literature Summary</title>
+<style>
+  :root, html[data-theme="light"]{
+    --bg:#f7f6f3; --panel:#ffffff; --line:#e7e5df; --ink:#2b2b28; --muted:#8f8d85;
+    --accent:#5b7c99; --accent-ink:#fff; --focus:#fff7e0; --focus-ring:#f0d98a;
+    --hover:#faf9f7; --chip:#eceae4; --tag:#e7edf2; --tag-ink:#3f5b73; --danger:#c96a6a;
+  }
+  html[data-theme="dark"]{
+    --bg:#1a1c1e; --panel:#232629; --line:#34383c; --ink:#e6e6e2; --muted:#9aa0a6;
+    --accent:#7aa2c4; --accent-ink:#12171c; --focus:#2d2a1f; --focus-ring:#5c5326;
+    --hover:#282b2e; --chip:#2d3135; --tag:#2b3540; --tag-ink:#9fc0dc; --danger:#d98a8a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.55 -apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);transition:background .2s,color .2s}
+  header{background:var(--panel);border-bottom:1px solid var(--line);
+         padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  header h1{font-size:15px;margin:0 10px 0 0;font-weight:600;letter-spacing:.01em}
+  header .count{color:var(--muted);font-size:12px;margin-right:auto}
+  input,select,button{font:inherit;color:var(--ink)}
+  input[type=search],select{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+  input[type=search]{min-width:190px}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:6px 11px;transition:background .15s}
+  button:hover{background:var(--hover)}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  button.primary:hover{filter:brightness(1.06)}
+  .icononly{padding:6px 9px;line-height:1}
+  #status{font-size:12px;color:var(--muted);min-width:78px;text-align:right}
+  #status.saving{color:#b7791f}#status.saved{color:#4f9d69}#status.error{color:#c96a6a}
+  #clearSearch{display:none}
+  .tabbar{display:flex;gap:6px;padding:8px 16px;background:var(--bg);
+          border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tabbar button{border-radius:8px 8px 0 0;padding:7px 14px;color:var(--muted);border:1px solid transparent}
+  .tabbar button.active{color:var(--ink);background:var(--panel);border-color:var(--line);border-bottom-color:var(--panel);font-weight:600}
+  .tabbar .tabcount{opacity:.7;font-size:11px;margin-left:5px}
+  .wrap{padding:0 16px 60px}
+  table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;margin-top:14px;
+        background:var(--panel);border:1px solid var(--line);border-radius:10px}
+  thead th{position:sticky;top:0;z-index:6;background:var(--panel);text-align:left;font-size:11px;font-weight:600;
+           text-transform:uppercase;letter-spacing:.04em;color:var(--muted);
+           padding:10px 11px;border-bottom:1px solid var(--line);cursor:pointer;
+           white-space:nowrap;overflow:hidden;text-overflow:ellipsis;user-select:none}
+  thead th:hover{color:var(--ink)}
+  thead th .arrow{font-size:10px;margin-left:4px;color:var(--accent)}
+  thead th .resizer{position:absolute;top:0;right:0;width:8px;height:100%;cursor:col-resize;z-index:5}
+  thead th .resizer:hover{background:var(--accent);opacity:.3}
+  tbody td{padding:9px 11px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px;
+           overflow:hidden;word-wrap:break-word}
+  tbody tr:last-child td{border-bottom:none}
+  tbody tr:hover{background:var(--hover)}
+  [contenteditable]{outline:none;border-radius:5px;padding:2px 4px;min-height:20px}
+  [contenteditable]:focus{background:var(--focus);box-shadow:0 0 0 2px var(--focus-ring)}
+  .badge{display:inline-block;font-size:10px;padding:1px 7px;border-radius:20px;background:var(--chip);
+         color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em}
+  .cite .title{font-weight:600;line-height:1.35}
+  .cite .meta{color:var(--muted);font-size:12px}
+  .cite .procdate{font-style:italic;opacity:.85;font-size:11px;margin-top:2px}
+  .tags{margin:7px 0 2px;display:flex;flex-wrap:wrap;gap:4px}
+  .tag{display:inline-block;background:var(--tag);color:var(--tag-ink);border-radius:20px;
+       padding:1px 9px;font-size:11px;cursor:pointer}
+  .tag:hover{filter:brightness(.95);text-decoration:underline}
+  .cite .acts{margin-top:7px;display:flex;gap:6px;align-items:center}
+  .iconbtn{padding:3px 8px;font-size:12px}
+  .delbtn{border:none;background:transparent;color:var(--muted);font-size:16px;line-height:1;
+          padding:2px 7px;border-radius:6px;cursor:pointer}
+  .delbtn:hover{color:var(--danger);background:var(--hover)}
+  td.rel{border-left:3px solid transparent}
+  td.rel.r5{border-left-color:#4f9d69}
+  td.rel.r4{border-left-color:#89b96a}
+  td.rel.r3{border-left-color:#d6b24e}
+  td.rel.r2{border-left-color:#d78f52}
+  td.rel.r1{border-left-color:#9a9a92}
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;
+            justify-content:center;z-index:50}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;
+         width:min(680px,94vw);max-height:88vh;overflow:auto}
+  .modal h2{margin:0 0 12px;font-size:15px;font-weight:600}
+  .doirow{display:flex;gap:8px;margin-bottom:14px}
+  .doirow input{flex:1;padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .fld{display:flex;flex-direction:column;gap:3px}
+  .fld.full{grid-column:1/3}
+  .fld label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .fld input{padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--panel)}
+  .modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);
+         color:var(--panel);padding:10px 16px;border-radius:8px;font-size:13px;opacity:0;
+         transition:opacity .3s;z-index:60;pointer-events:none}
+  .toast.show{opacity:.95}
+</style>
+</head>
+<body>
+<header>
+  <h1>Literature Summary</h1>
+  <span class="count" id="count"></span>
+  <input type="search" id="search" placeholder="Search…">
+  <button id="clearSearch" title="Clear search">Clear</button>
+  <select id="sort">
+    <option value="">Sort…</option>
+    <option value="id">Original order</option>
+    <option value="year">Year (oldest)</option>
+    <option value="year_desc">Year (newest)</option>
+    <option value="date_desc">Date added (newest)</option>
+    <option value="title">Title A-Z</option>
+  </select>
+  <button id="addBtn" style="display:none">+ Add</button>
+  <button id="processBtn" style="display:none">Process PDFs</button>
+  <button class="primary" id="genBtn">Generate Word</button>
+  <button class="icononly" id="themeBtn" title="Toggle light/dark">Dark</button>
+  <span id="status"></span>
+</header>
+
+<div class="tabbar" id="tabbar"></div>
+
+<div class="wrap">
+  <table id="tbl">
+    <colgroup id="cg"></colgroup>
+    <thead><tr id="hrow"></tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h2>Edit citation</h2>
+    <div class="doirow">
+      <input id="m_doi_lookup" placeholder="Paste DOI to auto-fill (e.g. 10.1002/mdc3.70409)">
+      <button id="fetchBtn">Fetch</button>
+    </div>
+    <div class="grid" id="mGrid"></div>
+    <div class="modal-foot">
+      <button id="mCancel">Cancel</button>
+      <button class="primary" id="mSave">Save</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let papers = [];
+let editingId = null;
+let sortState = {key:"id", dir:1};
+let activeTab = localStorage.getItem("activeTab") || "research";
+const $ = s => document.querySelector(s);
+
+const CITE_FIELDS = [
+  ["type","Type"],["authors","Authors (; separated)"],["title","Title"],
+  ["chapter_title","Chapter title"],["book_title","Book title"],["editors","Editors"],
+  ["journal","Journal"],["year","Year"],["volume","Volume"],["issue","Issue"],
+  ["pages","Pages"],["doi","DOI"],["series","Series"],["edition","Edition"],
+  ["city","City"],["publisher","Publisher"],["isbn","ISBN"],["url","URL"],
+  ["file","File (PDF)"],["date_added","Date added"],["keywords","Keywords (; separated)"]
+];
+const ARRAY_FIELDS = ["authors","keywords"];
+
+// tab definitions: cite column first, then editable text columns
+const TABS = [
+  {id:"research", label:"Research article", cols:[
+    {key:"cite",label:"Citation",w:320},
+    {key:"what_they_did",label:"Summary",w:210},
+    {key:"purpose",label:"Purpose",w:190},
+    {key:"hypothesis",label:"Hypothesis",w:190},
+    {key:"method_details",label:"Method details",w:210},
+    {key:"key_findings",label:"Key findings",w:210},
+    {key:"discussion_limitations",label:"Discussion & limitations",w:220},
+    {key:"relevance",label:"Relevance",w:130},
+    {key:"further_questions",label:"Further questions",w:240}
+  ]},
+  {id:"review", label:"Review / meta-analysis", cols:[
+    {key:"cite",label:"Citation",w:340},
+    {key:"what_they_did",label:"Scope",w:260},
+    {key:"key_findings",label:"Key conclusions",w:260},
+    {key:"relevance",label:"Relevance",w:140},
+    {key:"further_questions",label:"Further questions",w:260}
+  ]},
+  {id:"book", label:"Book / chapter", cols:[
+    {key:"cite",label:"Citation",w:360},
+    {key:"what_they_did",label:"Summary",w:300},
+    {key:"key_findings",label:"Key points",w:280},
+    {key:"relevance",label:"Relevance",w:150}
+  ]}
+];
+function tabDef(id){ return TABS.filter(function(t){return t.id===id;})[0] || TABS[0]; }
+function category(p){
+  const t=(p.type||"").toLowerCase();
+  if(t.indexOf("book")>=0) return "book";
+  if(t.indexOf("review")>=0||t.indexOf("meta")>=0||t.indexOf("guideline")>=0) return "review";
+  return "research";
+}
+
+function applyTheme(t){
+  document.documentElement.setAttribute("data-theme", t);
+  $("#themeBtn").textContent = t==="dark" ? "Light" : "Dark";
+  localStorage.setItem("theme", t);
+}
+$("#themeBtn").onclick = function(){
+  applyTheme(document.documentElement.getAttribute("data-theme")==="dark" ? "light" : "dark");
+};
+applyTheme(localStorage.getItem("theme") || "dark");
+
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  setTimeout(function(){t.classList.remove("show");},2600);}
+function setStatus(s,cls){const e=$("#status");e.textContent=s;e.className=cls||"";}
+function esc(s){return (s||"").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c];});}
+function relDigit(rel){const m=/^([1-5])\s*\/\s*5/.exec((rel||"").trim());return m?m[1]:"";}
+
+const firstAuthor=function(p){return ((p.authors||[])[0]||"").toLowerCase();};
+const relNum=function(p){const m=/^([1-5])/.exec((p.relevance||"").trim());return m?+m[1]:0;};
+function sortVal(p,key){
+  if(key==="author") return firstAuthor(p);
+  if(key==="year") return p.year||0;
+  if(key==="date_added") return p.date_added||"";
+  if(key==="relevance") return relNum(p);
+  return (p[key]||"").toString().toLowerCase();
+}
+function cmpBy(key){
+  return function(a,b){
+    const va=sortVal(a,key), vb=sortVal(b,key);
+    if(typeof va==="number"&&typeof vb==="number") return va-vb;
+    return String(va).localeCompare(String(vb));
+  };
+}
+
+async function load(){
+  const r = await fetch("/api/papers"); papers = await r.json();
+  papers.forEach(function(p,i){ if(p.id==null) p.id=i+1; });
+  buildTabs(); render();
+}
+function buildTabs(){
+  const counts={research:0,review:0,book:0};
+  papers.forEach(function(p){counts[category(p)]++;});
+  $("#tabbar").innerHTML = TABS.map(function(t){
+    return '<button data-tab="'+t.id+'" class="'+(t.id===activeTab?"active":"")+'">'+
+      esc(t.label)+'<span class="tabcount">'+counts[t.id]+'</span></button>';
+  }).join("");
+  document.querySelectorAll("#tabbar button").forEach(function(b){
+    b.addEventListener("click",function(){
+      activeTab=b.dataset.tab; localStorage.setItem("activeTab",activeTab);
+      sortState={key:"id",dir:1}; $("#sort").value="";
+      buildTabs(); render(); setTopH();
+    });
+  });
+}
+
+function widthKey(){ return "colw_"+activeTab; }
+function loadWidths(cols){
+  let w=cols.map(function(c){return c.w;});
+  try{ const s=JSON.parse(localStorage.getItem(widthKey())); if(Array.isArray(s)&&s.length===cols.length) w=s; }catch(e){}
+  return w;
+}
+function saveWidths(){
+  const ws=Array.prototype.slice.call(document.querySelectorAll("#cg col")).map(function(c){return Math.round(c.getBoundingClientRect().width);});
+  localStorage.setItem(widthKey(), JSON.stringify(ws));
+}
+function initResizers(){
+  document.querySelectorAll("th .resizer").forEach(function(rz){
+    rz.addEventListener("mousedown", function(e){
+      e.preventDefault(); e.stopPropagation();
+      const i=+rz.dataset.c;
+      const col=document.querySelectorAll("#cg col")[i];
+      const startX=e.pageX, startW=col.getBoundingClientRect().width;
+      function move(ev){ col.style.width=Math.max(40,startW+ev.pageX-startX)+"px"; }
+      function up(){ document.removeEventListener("mousemove",move); document.removeEventListener("mouseup",up); saveWidths(); }
+      document.addEventListener("mousemove",move); document.addEventListener("mouseup",up);
+    });
+  });
+}
+
+function citeHTML(p){
+  const au=(p.authors||[]).join("; ");
+  const t=p.title||p.chapter_title||"";
+  const tl=(p.type||"").toLowerCase();
+  let meta="";
+  if(tl.indexOf("book")>=0 && tl.indexOf("chapter")<0)
+    meta=[p.publisher,p.city,p.edition].filter(Boolean).join(", ");
+  else if(tl.indexOf("chapter")>=0)
+    meta=[p.book_title,p.pages].filter(Boolean).join(", ");
+  else
+    meta=[p.journal, p.volume&&("vol "+p.volume+(p.issue&&p.issue!=="-"?"("+p.issue+")":"")), p.pages]
+         .filter(Boolean).join(", ");
+  const doiTxt=(p.doi&&p.doi!=="- (none)")?(" · doi:"+esc(p.doi)):"";
+  const dateTxt=p.date_added?('<div class="meta procdate">processed '+esc(p.date_added)+'</div>'):"";
+  const tags=(p.keywords||[]).map(function(k){return '<span class="tag" data-tag="'+esc(k)+'">'+esc(k)+'</span>';}).join("");
+  const pdfBtn=p.file?('<button class="iconbtn" onclick="openPdf(\''+encodeURIComponent(p.file)+'\')">PDF</button>'):'';
+  return '<span class="badge">'+esc(p.type||"—")+'</span>'+
+    '<div class="title">'+esc(t)+'</div>'+
+    '<div class="meta">'+esc(au)+(p.year?" ("+p.year+")":"")+'</div>'+
+    '<div class="meta">'+esc(meta)+doiTxt+'</div>'+
+    '<div class="tags">'+tags+'</div>'+
+    dateTxt+
+    '<div class="acts">'+
+      '<button class="iconbtn" onclick="openModal('+p.id+')">Edit</button>'+pdfBtn+
+      '<button class="delbtn" title="Delete this paper" onclick="delPaper('+p.id+')">×</button>'+
+    '</div>';
+}
+
+function updateArrows(){
+  document.querySelectorAll("thead th[data-key]").forEach(function(th){
+    const a=th.querySelector(".arrow"); if(!a) return;
+    if(th.dataset.key===sortState.key && sortState.key!=="id")
+      a.textContent=sortState.dir>0?"▲":"▼";
+    else a.textContent="";
+  });
+}
+function render(){
+  const def=tabDef(activeTab);
+  const cols=def.cols;
+  // build colgroup + header
+  const widths=loadWidths(cols);
+  $("#cg").innerHTML=cols.map(function(c,i){return '<col style="width:'+widths[i]+'px">';}).join("");
+  $("#hrow").innerHTML=cols.map(function(c,i){
+    const key=(c.key==="cite")?"author":c.key;
+    return '<th data-key="'+key+'">'+esc(c.label)+'<span class="arrow"></span><span class="resizer" data-c="'+i+'"></span></th>';
+  }).join("");
+  // filter + sort
+  const q=$("#search").value.toLowerCase();
+  $("#clearSearch").style.display=q?"inline-block":"none";
+  let rows=papers.filter(function(p){ return category(p)===activeTab; });
+  const total=rows.length;
+  if(q) rows=rows.filter(function(p){return JSON.stringify(p).toLowerCase().indexOf(q)>=0;});
+  if(sortState.key==="id") rows.sort(function(a,b){return a.id-b.id;});
+  else { const c=cmpBy(sortState.key); rows.sort(function(a,b){return sortState.dir*c(a,b);}); }
+  $("#count").textContent=rows.length+" of "+total;
+  // body
+  const tb=$("#tbody"); tb.innerHTML="";
+  rows.forEach(function(p){
+    const tr=document.createElement("tr");
+    tr.innerHTML=cols.map(function(c){
+      if(c.key==="cite") return '<td class="cite">'+citeHTML(p)+'</td>';
+      if(c.key==="relevance"){ const d=relDigit(p.relevance);
+        return '<td class="rel '+(d?("r"+d):"")+'" contenteditable data-id="'+p.id+'" data-f="relevance">'+esc(p.relevance)+'</td>'; }
+      return '<td contenteditable data-id="'+p.id+'" data-f="'+c.key+'">'+esc(p[c.key])+'</td>';
+    }).join("");
+    tb.appendChild(tr);
+  });
+  bindCells(); initResizers(); updateArrows();
+}
+
+let saveTimer=null;
+function scheduleSave(){ setStatus("Saving…","saving"); clearTimeout(saveTimer); saveTimer=setTimeout(save,600); }
+async function save(){
+  try{
+    await fetch("/api/papers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(papers)});
+    setStatus("Saved","saved");
+  }catch(e){ setStatus("Save failed","error"); }
+}
+function bindCells(){
+  document.querySelectorAll("[contenteditable][data-id]").forEach(function(td){
+    td.addEventListener("input",function(){
+      const p=papers.find(function(x){return x.id==td.dataset.id;}); if(!p)return;
+      const f=td.dataset.f; p[f]=td.innerText;
+      if(f==="relevance"){const d=relDigit(td.innerText);td.className="rel "+(d?("r"+d):"");}
+      scheduleSave();
+    });
+  });
+}
+
+function openModal(id){
+  editingId=id;
+  const p=papers.find(function(x){return x.id==id;});
+  const g=$("#mGrid"); g.innerHTML="";
+  CITE_FIELDS.forEach(function(pair){
+    const f=pair[0], label=pair[1];
+    let val=p[f]; if(Array.isArray(val)) val=val.join("; ");
+    if(val==null) val="";
+    const full=["title","chapter_title","book_title","authors","url","file","editors","keywords"].indexOf(f)>=0;
+    g.insertAdjacentHTML("beforeend",
+      '<div class="fld '+(full?'full':'')+'"><label>'+esc(label)+'</label>'+
+      '<input id="m_'+f+'" value="'+esc(String(val))+'"></div>');
+  });
+  $("#m_doi_lookup").value="";
+  $("#modalBg").classList.add("open");
+}
+function closeModal(){$("#modalBg").classList.remove("open");editingId=null;}
+$("#mCancel").onclick=closeModal;
+$("#modalBg").addEventListener("click",function(e){if(e.target.id==="modalBg")closeModal();});
+$("#mSave").onclick=function(){
+  const p=papers.find(function(x){return x.id==editingId;}); if(!p)return;
+  CITE_FIELDS.forEach(function(pair){
+    const f=pair[0]; let v=$("#m_"+f).value;
+    if(ARRAY_FIELDS.indexOf(f)>=0) p[f]=v.split(";").map(function(s){return s.trim();}).filter(Boolean);
+    else if(f==="year") p[f]=v?(/^\d+$/.test(v.trim())?+v.trim():v.trim()):"";
+    else p[f]=v;
+  });
+  closeModal(); buildTabs(); render(); scheduleSave();
+};
+$("#fetchBtn").onclick=async function(){
+  const doi=$("#m_doi_lookup").value.trim(); if(!doi)return;
+  $("#fetchBtn").textContent="…";
+  try{
+    const r=await fetch("/api/fetch_doi",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({doi:doi})});
+    const j=await r.json();
+    if(!j.ok){toast("Lookup failed: "+j.error);}
+    else{ Object.keys(j.data).forEach(function(f){const el=$("#m_"+f);if(el){const v=j.data[f];el.value=Array.isArray(v)?v.join("; "):v;}});
+          toast("Metadata filled — review and Save"); }
+  }catch(e){toast("Lookup error");}
+  $("#fetchBtn").textContent="Fetch";
+};
+
+async function openPdf(file){
+  const r=await fetch("/api/open_pdf",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({file:decodeURIComponent(file)})});
+  const j=await r.json(); if(!j.ok) toast("Could not open: "+j.error);
+}
+function delPaper(id){
+  const p=papers.find(function(x){return x.id==id;});
+  const label=p&&p.title?('"'+p.title.slice(0,60)+'"'):"this paper";
+  if(!confirm("Delete "+label+" from the list?\n\n(The PDF file itself is NOT deleted.)"))return;
+  papers=papers.filter(function(x){return x.id!=id;}); buildTabs(); render(); scheduleSave();
+}
+$("#addBtn").onclick=function(){
+  const id=Math.max.apply(null,[0].concat(papers.map(function(p){return p.id||0;})))+1;
+  const today=new Date().toISOString().slice(0,10);
+  papers.push({id:id,type:"Journal article",authors:[],title:"New paper — edit me",
+    journal:"",year:"",volume:"",issue:"",pages:"",doi:"",file:"",url:"",edition:"",
+    city:"",publisher:"",isbn:"",series:"",chapter_title:"",book_title:"",editors:"",
+    date_added:today,what_they_did:"",key_findings:"",relevance:"",keywords:[],
+    purpose:"",hypothesis:"",method_details:"",discussion_limitations:"",further_questions:"",fully_processed:0});
+  buildTabs(); render(); scheduleSave(); openModal(id);
+};
+$("#processBtn").onclick=async function(){
+  $("#processBtn").disabled=true; $("#processBtn").textContent="Processing…";
+  try{
+    const r=await fetch("/api/process",{method:"POST"}); const j=await r.json();
+    if(j.added.length){ await load(); toast("Added "+j.added.length+" paper(s). Fill summaries & relevance."); }
+    else toast("No new PDFs found in the folder.");
+  }catch(e){toast("Process failed");}
+  $("#processBtn").disabled=false; $("#processBtn").textContent="Process PDFs";
+};
+$("#genBtn").onclick=async function(){
+  $("#genBtn").textContent="Generating…";
+  try{ const r=await fetch("/api/generate",{method:"POST"}); const j=await r.json();
+    toast(j.ok?("Done: "+j.message):("Failed: "+j.error)); }
+  catch(e){toast("Generate failed");}
+  $("#genBtn").textContent="Generate Word";
+};
+$("#search").addEventListener("input",render);
+$("#clearSearch").onclick=function(){ $("#search").value=""; render(); $("#search").focus(); };
+$("#sort").addEventListener("change",function(){
+  const v=$("#sort").value;
+  if(v==="") sortState={key:"id",dir:1};
+  else if(v==="year_desc") sortState={key:"year",dir:-1};
+  else if(v==="date_desc") sortState={key:"date_added",dir:-1};
+  else sortState={key:v,dir:1};
+  render();
+});
+// header click sort (delegated, since headers are rebuilt)
+$("#hrow").addEventListener("click",function(e){
+  if(e.target.classList.contains("resizer"))return;
+  const th=e.target.closest("th[data-key]"); if(!th)return;
+  const k=th.dataset.key;
+  if(sortState.key===k) sortState.dir*=-1; else sortState={key:k,dir:1};
+  $("#sort").value=""; render();
+});
+$("#tbody").addEventListener("click",function(e){
+  const t=e.target.closest(".tag"); if(!t)return;
+  $("#search").value=t.dataset.tag; render();
+});
+
+function setTopH(){
+  const h=document.querySelector("header").offsetHeight + document.querySelector("#tabbar").offsetHeight;
+  document.documentElement.style.setProperty("--top-h", h+"px");
+}
+window.addEventListener("resize", setTopH);
+load().then(setTopH);
+</script>
+</body>
+</html>
